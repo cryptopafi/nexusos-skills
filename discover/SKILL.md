@@ -6,8 +6,6 @@ argument-hint: "[pafi|leo|toolkit|all]"
 
 # /discover — Cross-User Discovery + Shared Toolkit
 
-Show what the other user has been building and display the full shared toolkit.
-
 Arguments: $ARGUMENTS
 
 ## Execution
@@ -19,7 +17,7 @@ Arguments: $ARGUMENTS
 - If argument is "toolkit", skip to Step 4
 
 ### Step 2: Other User's Recent Work (Notion)
-Query Team Dashboard Notion DB (ID: `335d31d1-1b7d-8109-ab38-000bbd0ed2cf`):
+Query Team Dashboard Notion DB (data_source_id for queries: `335d31d1-1b7d-8109-ab38-000bbd0ed2cf`; do NOT swap for the create-only database_id):
 - Filter: Owner = other_user
 - Sort: Last Updated descending
 - Limit: 10
@@ -49,28 +47,9 @@ Query Team Dashboard Notion DB:
 - Filter: Status = Ready
 - Sort: Type ascending, then Name ascending
 
-Display grouped by type:
-```
-## Common Toolkit — Ready to Use
-
-### Agents
-| Name | Owner | Invocation | Description |
-...
-
-### Procedures
-| Name | Owner | Invocation | Description |
-...
-
-### Skills
-| Name | Owner | Invocation | Description |
-...
-
-### Plugins & Tools
-| Name | Owner | Invocation | Description |
-...
-```
+Display under heading `## Common Toolkit — Ready to Use`, grouped by type (### Agents / ### Procedures / ### Skills / ### Plugins & Tools), each group a table:
+`| Name | Owner | Invocation | Description |`
 
 ### Step 5: Summary
 - Count total items by type
 - Note any items with Status = Building (work in progress)
-- If any UnreadBy{current_user} = true, highlight them as NEW

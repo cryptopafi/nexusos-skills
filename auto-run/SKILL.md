@@ -42,38 +42,7 @@ Read checkpoint at `~/.nexus/state/auto-run-checkpoint.json`.
 **If fresh start (no checkpoint or no `--resume`):**
 1. Scan `~/.nexus/workspace/active/` for DISPATCH.md files
 2. Read each DISPATCH.md to extract: task_id, assigned_agent, complexity, priority
-3. Write initial checkpoint to `~/.nexus/state/auto-run-checkpoint.json`:
-
-```json
-{
-  "version": 2,
-  "status": "running",
-  "start_time": "<ISO8601>",
-  "last_updated": "<ISO8601>",
-  "config": {
-    "max_batches": null,
-    "max_hours": null,
-    "max_concurrent": 3
-  },
-  "scope": {
-    "mode": "single|all-active|resume",
-    "task_ids": ["nx-20260404-xxxx"]
-  },
-  "batch_number": 0,
-  "session_count": 1,
-  "tasks": {
-    "completed": [],
-    "failed": [],
-    "in_progress": []
-  },
-  "stats": {
-    "total_dispatched": 0,
-    "total_completed": 0,
-    "total_failed": 0,
-    "total_batches": 0
-  }
-}
-```
+3. Write initial checkpoint to `~/.nexus/state/auto-run-checkpoint.json` per the **Checkpoint Schema** below: `status: "running"`, `batch_number: 0`, `session_count: 1`, empty task lists, zeroed stats, scope from parsed args.
 
 ### First Dispatch
 
@@ -95,7 +64,7 @@ cat ~/.nexus/workspace/active/<task_id>/PROGRESS.md
 Check the `status:` field:
 - `DONE` / `DELIVERED` / `REVIEWING` : task completed
 - `FAILED` / `ERRORED` : task failed
-- `IN_PROGRESS` / `RUNNING` : still working
+- `IN_PROGRESS` / `RUNNING` / `EXECUTING` : still working
 
 ### Step B: Update State
 

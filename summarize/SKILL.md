@@ -62,7 +62,8 @@ Set the API key for your chosen provider:
 - xAI: `XAI_API_KEY`
 - Google: `GEMINI_API_KEY` (aliases: `GOOGLE_GENERATIVE_AI_API_KEY`, `GOOGLE_API_KEY`)
 
-Default model is `google/gemini-3-flash-preview` if none is set.
+Default model is `cli/codex/gpt-5.6-sol` if none is set.
+<!-- The `cli/codex/` prefix is REQUIRED: gpt-5.6-sol is a Codex-CLI tier id, NOT a REST model id — a bare `gpt-5.6-sol` is rejected by summarize's model registry ("Unknown model"). Requires the local `codex` binary. Revert target: google/gemini-3-flash-preview -->
 
 ## Useful flags
 

@@ -80,9 +80,9 @@ class PermanentProviderError(Exception):
 
 PROVIDER_REGISTRY: dict[str, dict[str, Any]] = {
     "gpt-5.5-nano": {
-        # Legacy key kept for old normalizer tests; routed to full GPT-5.5.
+        # Legacy key kept for old normalizer tests; routed to current GPT lane.
         "vendor": "openai",
-        "model_id": "gpt-5.5",
+        "model_id": "gpt-5.6-sol",
         "price_in": 5.00 / 1e6,
         "price_out": 20.00 / 1e6,
     },
@@ -93,18 +93,18 @@ PROVIDER_REGISTRY: dict[str, dict[str, Any]] = {
         "price_out": 1.05 / 1e6,
     },
     # --- Legacy utility aliases kept for older tests/codepaths ---
-    # Runtime support routing must still go through OpenAI/Codex GPT-5.5.
-    # Do not point these aliases at Haiku/Sonnet/Gemini unless advisor lanes
-    # explicitly require it.
+    # Runtime support routing must still go through OpenAI/Codex GPT
+    # (gpt-5.6-sol primary since 2026-07-11). Do not point these aliases at
+    # Haiku/Sonnet/Gemini unless advisor lanes explicitly require it.
     "sonnet-4-6": {
         "vendor": "openai",
-        "model_id": "gpt-5.5",
+        "model_id": "gpt-5.6-sol",
         "price_in": 5.00 / 1e6,
         "price_out": 20.00 / 1e6,
     },
     "haiku-4-5": {
         "vendor": "openai",
-        "model_id": "gpt-5.5",
+        "model_id": "gpt-5.6-sol",
         "price_in": 5.00 / 1e6,
         "price_out": 20.00 / 1e6,
     },
@@ -121,7 +121,18 @@ PROVIDER_REGISTRY: dict[str, dict[str, Any]] = {
         "price_in": 5.00 / 1e6,
         "price_out": 25.00 / 1e6,
     },
+    "gpt-5.6-sol": {
+        # Primary GPT advisor lane since 2026-07-11. Must be the "-sol" tier id:
+        # bare "gpt-5.6" returns 400 via codex exec on ChatGPT-account auth.
+        # Pricing mirrors gpt-5.5 (calls go via Codex OAuth subscription, so
+        # the cost meter is estimate-only) until official 5.6 pricing lands.
+        "vendor": "openai",
+        "model_id": "gpt-5.6-sol",
+        "price_in": 5.00 / 1e6,
+        "price_out": 20.00 / 1e6,
+    },
     "gpt-5.5": {
+        # Fallback lane — kept while the API still accepts gpt-5.5.
         "vendor": "openai",
         "model_id": "gpt-5.5",
         "price_in": 5.00 / 1e6,
@@ -465,7 +476,9 @@ def _call_codex_subprocess(
     No OPENAI_API_KEY is required.
 
     Args:
-        model:            Model identifier, e.g. "gpt-5.5".
+        model:            Model identifier, e.g. "gpt-5.6-sol". NOTE: bare
+                          "gpt-5.6" is rejected (400) by codex exec on
+                          ChatGPT-account auth — always use a tier id.
         system:           System prompt text.
         user:             User message text.
         timeout_s:        Subprocess timeout in seconds.

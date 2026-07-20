@@ -76,7 +76,7 @@ Quick reference of steps 3–12:
 | 4 | ROUTE → agents + model | See routing table below |
 | 5 | PRE-FLIGHT model availability | Fallback chain per §8 |
 | 6 | SANITIZE if cross-model | Fail → Opus-solo fallback |
-| 7 | EXECUTE agents (+ GPT-5.4 via `/audit-codex` if cross-model) | Parallel where safe |
+| 7 | EXECUTE agents (+ GPT-5.6-sol via `/audit-codex` if cross-model) | Parallel where safe |
 | 8 | CONFIDENCE PASS | Suppress findings < 70; categories in `references/false-positive-categories.md` |
 | 9 | SCORE | See scoring formula below |
 | 10 | EXECUTIVE SUMMARY | Score + top 3 problems + top 3 quick wins + impact |
@@ -100,9 +100,9 @@ Quick reference of steps 3–12:
 
 **Model ownership rule:** Opus produces ALL findings and verdicts. Sonnet (`confidence-scorer`) scores confidence on Opus findings only — never produces its own findings.
 
-## Cross-Model GPT-5.4 Dispatch (Step 7 hook)
+## Cross-Model GPT-5.6-sol Dispatch (Step 7 hook)
 
-When `model-availability.sh` returns **CODEX_OPUS** or **FULL_TRIANGLE**, dispatch GPT-5.4 audit in parallel with Opus agents:
+When `model-availability.sh` returns **CODEX_OPUS** or **FULL_TRIANGLE**, dispatch GPT-5.6-sol audit in parallel with Opus agents:
 
 ```bash
 bash ${CLAUDE_PLUGIN_ROOT}/scripts/codex-audit-dispatch.sh \
@@ -111,11 +111,11 @@ bash ${CLAUDE_PLUGIN_ROOT}/scripts/codex-audit-dispatch.sh \
   --timeout 300
 ```
 
-The script handles: auth check, sanitize, `codex exec --model gpt-5.4 --sandbox read-only --output-schema`, exponential backoff, JSON validation. Returns path to findings JSON file.
+The script handles: auth check, sanitize, `codex exec --model gpt-5.6-sol --sandbox read-only --output-schema`, exponential backoff, JSON validation. Returns path to findings JSON file.
 
-**Merge GPT-5.4 findings with Opus findings at Step 8:**
+**Merge GPT-5.6-sol findings with Opus findings at Step 8:**
 1. Read JSON output from dispatch script
-2. Each finding gets `source: "gpt-5.4"` (enforced by schema)
+2. Each finding gets `source: "gpt-5.6-sol"` (enforced by schema)
 3. Dedup by `file:line + category` — keep higher severity
 4. Same `file:line` but different categories → keep both
 5. Opus can CONFIRM / UPGRADE / DOWNGRADE / DISMISS each external finding
@@ -136,7 +136,7 @@ Every finding must follow this schema (used for cross-model merge and Cortex log
   "summary": "What is wrong (1 sentence)",
   "fix": "Concrete fix (actionable)",
   "confidence": 85,
-  "source": "opus|gpt-5.4|gemini|sonnet"
+  "source": "opus|gpt-5.6-sol|gemini|sonnet"
 }
 ```
 

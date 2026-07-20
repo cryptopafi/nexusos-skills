@@ -16,13 +16,8 @@ Când trimit mesaj la Genie, verific răspunsul și raportez lui Pafi.
 - Append la `~/.codex/codex-to-genie.md` cu format standard
 - Notez timestamp-ul
 
-### Pasul 2: Așteptare (30 secunde)
-```bash
-sleep 30
-```
-
-### Pasul 3: Verificare răspuns
-Verific în ordine:
-1. Fișier răspuns Genie: `tail -20 ~/.codex/genie-to-codex.md`
-2. Loguri delivery monitor: `tail -10 ~/.openclaw/logs/codex-monitor.log`
-3. Handoff status: `cat ~/.codex/
+### Pasul 2: Raportare
+- Raportez lui Pafi că mesajul a fost trimis (timestamp + conținut pe scurt).
+- NU aștept și NU pollez un răspuns automat: canalul de răspuns Genie→Codex
+  (`~/.codex/genie-to-codex.md`) și `codex-monitor.log` au fost retrase odată cu
+  codex-daemon (2026-03-17). Nu există mecanism live de răspuns automat.

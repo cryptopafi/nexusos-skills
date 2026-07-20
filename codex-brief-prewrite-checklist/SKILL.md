@@ -1,62 +1,18 @@
 ---
 name: codex-brief-prewrite-checklist
-description: Use before writing any Codex brief — MODULAR compliance checklist enforcing CODEX-H-001
+description: "[DEPRECATED] Codex brief pre-write checklist — Codex nu mai primeste coding tasks (2026-03-17). Coding briefs → TECH via /nexusos; technical audits → /audit-codex."
+status: DEPRECATED
+deprecated_at: "2026-03-17"
+replaced_by: "TECH via /nexusos (coding briefs) | /audit-codex (cross-model audit)"
 ---
 
-# PROCEDURE: Codex Brief Pre-Write Checklist
+> **ABORT: This skill is DEPRECATED (2026-03-17).**
+>
+> Do NOT execute any steps below. There are no more Codex briefs to pre-check —
+> `~/.codex/genie-to-codex.md` is retired.
+> - **Coding task** → dispatch to **TECH** via `/nexusos`
+> - **Cross-model audit** → invoke `/audit-codex <target>`
 
-**Version**: 1.0 | **Architecture**: MODULAR | **Rule**: CODEX-H-001, DEV-H-013
-**Cortex replaces**: eeae4c2d (text liber, non-standard)
+## Historical Reference
 
----
-
-## §1 PROBLEM
-Genie scrie cod complet în briefuri Codex (over-specification), violând template v2.1.
-Root cause: nu citește templateul ÎNAINTE de scriere, presupune că știe formatul.
-
-## §2 PROCEDURE — Pre-Write Checklist
-
-ÎNAINTE de a scrie orice brief în ~/.codex/genie-to-codex.md:
-
-1. **LOAD**: Citește memory/codex-brief-template.md (templateul curent)
-2. **VERIFY structure**: Am aceste secțiuni?
-   - [ ] Goal (1 propoziție)
-   - [ ] Context (fișiere, stare, decizii)
-   - [ ] Steps (numerotate, cu checkpoint per pas)
-   - [ ] Output (format exact delivery)
-   - [ ] Success Criteria (checkbox-uri testabile)
-   - [ ] Constraints (ce NU trebuie)
-   - [ ] Safety (rate limits, costuri, riscuri)
-3. **ANTI-PATTERN check**:
-   - [ ] Brief < 100 linii? (dacă nu → decompose)
-   - [ ] Zero cod inline? (descrie CE, nu CUM)
-   - [ ] Zero implementare detaliată? (Codex decide CUM)
-4. **SELF-CHECK**: Ar înțelege un developer nou ce trebuie fără codul meu?
-5. **WRITE**: Abia acum scrie brieful
-
-## §3 ENFORCEMENT LOOP
-
-### WHERE
-- WISH Step H (Flux B și C) — orice brief Codex
-- Referință: codex-brief-template.md v2.1
-
-### WHEN
-- La FIECARE task scris în genie-to-codex.md
-- Fără excepții, indiferent de urgență sau complexitate
-
-### HOW
-- LOAD-VERIFY-WRITE (3 pași obligatorii)
-- Dacă brief depășește 100 linii → STOP, decompose în sub-tasks
-- Dacă conține cod inline → STOP, rescrie ca descriere outcome
-
-### CONNECT
-- CODEX-H-001 (hard rule — template obligatoriu)
-- DEV-H-013 (hard rule — Genie NU scrie cod)
-- codex-brief-template.md v2.1 (templateul)
-- codex-daemon.sh (parserul care execută)
-- procedure-health.json (monitoring)
-
-## §4 LESSON LEARNED
-- 2026-02-27: m4-153 și m4-154 scrise cu ~280-300 linii cod complet. Pafi a observat, nu Genie.
-- Fix: rescrise la ~70-75 linii, format corect, zero cod inline.
-- Pattern: presupunerea că știi un format din memorie → greșeli. Citește sursa de adevăr MEREU.
+This procedure (v1.0, rules CODEX-H-001 / DEV-H-013) enforced a LOAD-VERIFY-WRITE checklist before writing any Codex brief to `~/.codex/genie-to-codex.md`: load codex-brief-template.md v2.1, verify Goal/Context/Steps/Output/Success Criteria/Constraints/Safety sections, keep briefs under 100 lines with zero inline code. Origin lesson (2026-02-27): briefs m4-153/m4-154 were written with ~300 lines of inline code and had to be rewritten. The underlying dispatch flow was retired 2026-03-17. The transferable lesson — read the source-of-truth template before writing, never from memory — survives in general practice.

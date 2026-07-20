@@ -518,10 +518,14 @@ def _write_cortex(
     """
     try:
         data = json.dumps(payload).encode("utf-8")
+        headers = {"Content-Type": "application/json"}
+        _ck = os.environ.get("CORTEX_API_KEY")
+        if _ck:
+            headers["Authorization"] = "Bearer " + _ck
         req = urllib.request.Request(
             _CORTEX_URL,
             data=data,
-            headers={"Content-Type": "application/json"},
+            headers=headers,
             method="POST",
         )
         with urllib.request.urlopen(req, timeout=10) as resp:

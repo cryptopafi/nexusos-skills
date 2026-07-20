@@ -6,24 +6,24 @@ user_invocable: true
 
 # /smsads-market-discovery — P0 Market Discovery
 
-Discover all affiliate verticals, networks, and offers available in a target market using Perplexity Sonar.
+Discover all affiliate verticals, networks, and offers available in a target market using the depth-selected research model (default GPT-5.6-sol via `codex exec`, free/included).
 
 ## Usage
 
 ```
-/smsads-market-discovery <market> [--depth standard|pro|deep]
+/smsads-market-discovery <market> [--depth standard|pro|gemini|gemini-cli|gpt-5.6-sol]
 ```
 
 Examples:
-- `/smsads-market-discovery bolivia`
-- `/smsads-market-discovery ecuador --depth deep`
+- `/smsads-market-discovery bolivia` — uses the free default depth `gpt-5.6-sol`
+- `/smsads-market-discovery ecuador --depth pro`
 
 ## Input Validation
 
 | Input | Rule | On Failure |
 |-------|------|------------|
 | market | Required, non-empty string, lowercase alpha (e.g. `bolivia`, `romania`) | Stop. Ask user: "Which market?" |
-| --depth | One of: `standard`, `pro`, `deep` | Default to `pro`. Do not error. |
+| --depth | One of: `standard`, `pro`, `gemini`, `gemini-cli`, `gpt-5.6-sol` | Default to `gpt-5.6-sol` (script default). Do not error. `gemini-cli` is retired — accepted by argparse but raises `EnvironmentError` if requested. |
 
 ## Instructions
 
@@ -42,7 +42,7 @@ cd ~/.nexus/projects/smsads/pipelines && python3 market_discovery.py --market {m
 | Parameter | Required | Description |
 |-----------|----------|-------------|
 | market | Yes | Target market (bolivia, romania, ecuador, etc.) |
-| --depth | No | standard (~$0), pro (~$0.08, default), deep (~$3.90 for comprehensive discovery) |
+| --depth | No | `gpt-5.6-sol` (free/included via `codex exec`, **default**), `gemini` (~$0.03/q OpenRouter), `pro` (Perplexity **Sonar Pro** via OpenRouter, ~$0.01/q), `standard` (Perplexity **Sonar** via OpenRouter, ~$0). Perplexity access is Sonar / Sonar Pro via OpenRouter **only** — deep research (`sonar-deep-research`) is never used. **Retired:** `gemini-cli` (Gemini OAuth CLI dead — accepted by argparse but raises `EnvironmentError` if requested). |
 
 ## Output Contract
 
@@ -66,7 +66,7 @@ In-conversation summary must include: total verticals found, total networks, tot
 | No offers found for market | Report: "0 offers found for {market}. Market may not be supported or Perplexity returned no results." |
 | market contains spaces or special chars | Sanitize to lowercase, strip non-alpha before passing to script. |
 | Perplexity API unavailable | Script will error. Report the script error verbatim. Do not retry automatically. |
-| `pro` depth returns 0 results | Suggest re-running with `--depth deep`. |
+| `pro` depth returns 0 results | Suggest re-running with `--depth gemini` (broader OpenRouter model). |
 
 ## Error Contract
 

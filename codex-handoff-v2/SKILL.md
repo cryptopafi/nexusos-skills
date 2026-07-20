@@ -1,19 +1,17 @@
 ---
 name: codex-handoff-v2
-description: "Generate robust Codex handoff briefs with model routing"
+description: "[DEPRECATED] Codex handoff briefs — Codex nu mai primeste coding tasks (2026-03-17). Coding briefs → TECH via /nexusos; technical audits → /audit-codex."
+status: DEPRECATED
+deprecated_at: "2026-03-17"
+replaced_by: "TECH via /nexusos (coding briefs) | /audit-codex (cross-model audit)"
 ---
 
-Generate robust Codex handoff briefs with model routing
+> **ABORT: This skill is DEPRECATED (2026-03-17).**
+>
+> Do NOT execute any steps below. Do NOT write to `~/.codex/genie-to-codex.md`.
+> - **Coding brief** → dispatch to **TECH** via `/nexusos`
+> - **Cross-model audit** → invoke `/audit-codex <target>`
 
-# Codex Handoff V2
+## Historical Reference
 
-## Purpose
-Create self-contained Codex briefs with deterministic model selection and delivery metadata.
-
-## Instructions
-1. Choose model profile by complexity:
-   - >500 lines: gpt-5.3-codex / xhigh
-   - 100-500 lines: gpt-5.2-codex / medium
-   - <100 lines: mini / low
-2. Write brief to `~/.codex/genie-to-codex.md` with task, context, deliverables, constraints, and `## Execution Command` section (recommended Codex profile).
-3. Set `~/.codex/handoff-status.json` to pending wit
+This skill previously generated self-contained Codex briefs written to `~/.codex/genie-to-codex.md`, with model routing by task size (gpt-5.x-codex tiers) and delivery metadata in `~/.codex/handoff-status.json`. The Codex coding-dispatch daemon was retired 2026-03-17; the TECH dev team replaced it.

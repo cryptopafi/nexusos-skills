@@ -4,10 +4,10 @@ runtime.py -- Runtime-aware support-model routing for /council.
 Advisor lanes stay fixed:
   - Ollama Cloud GLM 5.2
   - Claude Opus 4.8
-  - GPT-5.5
+  - GPT-5.6-sol
 
 Non-advisor support steps use the host runtime's native model:
-  - Codex/.agents -> GPT-5.5 via Codex OAuth
+  - Codex/.agents -> GPT-5.6-sol via Codex OAuth
   - Claude Code   -> Claude Opus 4.8 via Claude CLI/OAuth
 
 Override with COUNCIL_SUPPORT_PROVIDER when an operator needs an explicit
@@ -43,7 +43,7 @@ def support_provider_key() -> str:
         return override
     if runtime_name() == "claude-code":
         return "opus-4-8"
-    return "gpt-5.5"
+    return "gpt-5.6-sol"
 
 
 def support_provider_label() -> str:

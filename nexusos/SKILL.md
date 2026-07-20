@@ -1,7 +1,7 @@
 ---
 name: nexusos
 description: "Control NexusOS multiagentic system — status, task dispatch, logs, heartbeat trigger. Use when the user says '/nexusos', 'nexusos status', 'dispatch task', 'nexusos logs', or wants to interact with the NexusOS multi-agent orchestration system."
-argument-hint: [status|dispatch|logs|kick|smoke|tasks|agents] [args...]
+argument-hint: "[status|dispatch|logs|kick|smoke|tasks|agents] [args...]"
 user_invocable: true
 ---
 
@@ -47,15 +47,8 @@ Afișează raport structurat cu TOȚI agenții din agent-registry.yaml:
 NexusOS Status — {timestamp}
 
 GENIE:     {status din GENIE-STATUS.md — Cycle N, GREEN/YELLOW/RED}
-TECH:      {status} [sub: builder, fixer, integrator, pipeliner, product]
-DELPHI:    {status}
-MERCURY:   {status} [sub: seo, content, ads, smsads, outreach]
-ECHELON:   {status} [sub: collector, enricher, scout, synthesizer, dispatcher]
-SENTINEL:  {status} [sub: collector, triage, responder]
-CONCIERGE: {status}
-HEALTH:    {status}
-TRAVEL:    {status}
-AUCTION:   {status}
+TECH:      {status} [sub: builder, fixer, integrator, pipeliner]
+{... un rând per fiecare agent rămas din registry; sub-agenții se citesc din registry, nu se hardcodează}
 
 Active tasks:    {N} — {lista task IDs sau "none"}
 Completed tasks: {N}
@@ -82,7 +75,7 @@ Alerts: {alerts din SENTINEL-HEALTH.md sau "none"}
 - `/auction` → auction | `/echelon` → echelon | `/pafi` → concierge | `/genie` → genie
 → Route direct, confidence 1.0.
 
-**1b. Agent keywords** — caută cuvinte cheie în descriere (source of truth: routing-table.yaml):
+**1b. Agent keywords** — caută cuvinte cheie în descriere (source of truth: `~/.nexus/config/routing-table.yaml`):
 - `delphi`: research, investigate, literature, evidence, deep-dive, deep dive, studii, cercetare
 - `mercury`: campaign, content, outreach, seo, newsletter, marketing, social media, smsads, affiliate, ad copy, lead gen, keyword research
 - `tech`: code, implement, fix, build, deploy, refactor, script, configure, pipeline, implementare, launchagent, daemon, cron, ci-cd, wire, connect, integrate, mcp, website, mobile app, desktop app, saas
@@ -152,12 +145,21 @@ printf '%s' "{descriere completă cu context expandat}" > /tmp/nx-desc-{task_id}
 
 **5c. Rulează nexus-task-create.sh**:
 ```bash
-~/.nexus/scripts/nexus-task-create.sh "{task_id}" "@/tmp/nx-desc-{task_id}.txt" "{agent}" "{complexity}" "{budget}" "{timeout_s}"
+~/.nexus/scripts/nexus-task-create.sh "{task_id}" "@/tmp/nx-desc-{task_id}.txt" "{agent}" "{complexity}" "{budget}" "{timeout_s}" in-process
 ```
+
+**The trailing `in-process` is REQUIRED and load-bearing.** Pasul 6 executes the
+task itself via `Agent()`. Without this argument the task is created unclaimed,
+the 2-minute `nexus-task-scanner` LaunchAgent also picks it up, and the SAME task
+runs TWICE concurrently (observed on `nx-20260720-dsfb`: two agents on one
+DISPATCH.md, one archived FAILED after burning its turn budget). `in-process`
+pre-claims the task so the scanner and the fswatch dispatch-handler both skip it.
+
+Only omit it (or pass `file`) for true fire-and-forget file dispatch, where you
+do NOT run `Agent()` in Pasul 6 and want a daemon to execute the task instead.
 Dacă scriptul nu este disponibil, folosește procedura manuală din **Appendix A**.
 
-**5d. Write acceptance_criteria sidecar** (if acceptance_criteria specified):
-When acceptance_criteria are specified in the dispatch, also write `acceptance_criteria.yaml` sidecar file in the task workspace directory using the template from `~/.nexus/v2/lib/templates/ACCEPTANCE-CRITERIA-TEMPLATE.yaml`. This sidecar is read by `verify-acceptance.sh` with priority over DISPATCH.md inline criteria.
+**5d. Write acceptance_criteria sidecar** (only if acceptance_criteria specified in dispatch): write `acceptance_criteria.yaml` in the task workspace dir using template `~/.nexus/v2/lib/templates/ACCEPTANCE-CRITERIA-TEMPLATE.yaml`. Read by `verify-acceptance.sh` with priority over DISPATCH.md inline criteria.
 
 Note: fswatch daemon auto-logs DISPATCHED→CLAIMED→STARTED. GENIE only logs NEW→DISPATCHED (handled by script).
 
@@ -215,7 +217,7 @@ După judging, scrie JUDGE.md folosind Write tool (nu heredoc). Conținut:
 ```yaml
 ---
 task_id: {task_id}
-judge_model: sonnet-4-6
+judge_model: sonnet-5
 judge_timestamp: {ISO timestamp}
 complexity: {MEDIUM/HIGH}
 verdict: PASS  # sau FAIL
@@ -242,12 +244,23 @@ touch ~/.nexus/workspace/active/{task_id}/.done
 
 **Log state transition** (MANDATORY. use log-transition.sh with .claimed guard):
 ```bash
-if [ ! -f ~/.nexus/workspace/active/{task_id}/.claimed ] && \
-   [ ! -f ~/.nexus/workspace/completed/{task_id}/.claimed ]; then
+CLAIM=""
+for d in ~/.nexus/workspace/active/{task_id} ~/.nexus/workspace/completed/{task_id}; do
+    [ -f "$d/.claimed" ] && CLAIM="$d/.claimed" && break
+done
+# Log if unclaimed, OR if the claim is GENIE's own in-process pre-claim
+# (Pasul 5c `in-process`) — in that case no daemon ran, so no daemon logged.
+if [ -z "$CLAIM" ] || grep -q '^source=genie-in-process$' "$CLAIM" 2>/dev/null; then
     bash ~/.nexus/v2/lib/log-transition.sh "{task_id}" "STARTED" "DONE" "genie"
 fi
 ```
-Note: `.claimed` is written by fswatch dispatch-handler only. If it exists, fswatch handled logging. skip manual log. If absent, the task was executed in-process (Agent() call) and GENIE must log. Check both active/ and completed/ paths because completion-handler may have moved the task directory before Pasul 8 runs. Always use `log-transition.sh` for state transitions (enforces terminal-state guard and concurrency safety via mkdir-based atomic lock).
+Note: `.claimed` is written by a daemon claim (fswatch dispatch-handler or
+nexus-agent-execute) AND by nexus-task-create.sh's `in-process` pre-claim, so its
+mere presence no longer means a daemon handled the task — check `source=` to tell
+them apart. A daemon claim carries `agent=`/`pid=`; GENIE's pre-claim carries
+`source=genie-in-process`. Check both active/ and completed/ (the completion-handler
+may have moved the dir). Always use `log-transition.sh` (terminal-state guard +
+atomic mkdir lock).
 
 Raporteză rezultatele utilizatorului.
 
@@ -296,33 +309,27 @@ error_class: ""
 
 Agent poate fi: `genie`, `delphi`, `sentinel`, `nexus`, `all`
 
-Log paths:
-- `genie` → `~/.nexus/logs/genie-heartbeat.log`
-- `delphi` → `~/.nexus/logs/delphi-heartbeat.log`
+Log paths (tail -N, default N = 20):
+- `genie` → `~/.nexus/logs/genie-heartbeat.log` (legacy heartbeat; activitatea curentă e în `nexus`)
+- `delphi` → `~/.nexus/logs/delphi.log`
 - `sentinel` → `~/.nexus/logs/sentinel-health.log`
-- `nexus` → `~/.nexus/workspace/logs/nexus.log`
+- `nexus` → `~/.nexus/workspace/logs/nexus.log` (task-scanner + pipeline, log-ul activ)
 - fără agent sau `all` → toate 4, câte 10 linii fiecare
-
-```bash
-tail -N ~/.nexus/logs/{agent}-heartbeat.log
-```
-
-Default N = 20.
 
 ---
 
 ### CMD: kick
 
-Trigger manual GENIE heartbeat:
+Trigger manual GENIE heartbeat (succesorul e task-scanner-ul unificat, rulează oricum la 120s):
 
 ```bash
-launchctl kickstart -k gui/$(id -u)/com.nexus.genie-heartbeat
+launchctl kickstart -k gui/$(id -u)/com.nexus.task-scanner
 ```
 
 Confirmă:
 ```
-GENIE heartbeat triggered.
-Urmărește: /nexusos logs genie 30
+Task scanner triggered.
+Urmărește: /nexusos logs nexus 30
 ```
 
 ---
@@ -358,17 +365,9 @@ NexusOS Agents — {timestamp}
 
 AGENT        STATUS     SKILLS  MODEL           ROLE
 -----------  ---------  ------  --------------  --------------------------
-GENIE        active     13      opus-4-6        orchestrator
-TECH         active     13      sonnet-4-6      development [builder, fixer, integrator, pipeliner, product]
-DELPHI       active     30      sonnet-4-6      research
-MERCURY      active     25      sonnet-4-6      bi-marketing [seo, content, ads, smsads, outreach]
-ECHELON      active     23      gemini-flash    intelligence [collector, enricher, scout, synthesizer, dispatcher]
-SENTINEL     active     13      ollama-qwen2.5  ops-security
-CONCIERGE    active     22      sonnet-4-6      personal-assistant
-HEALTH       active     13      sonnet-4-6      health-longevity
-TRAVEL       active     17      sonnet-4-6      travel-specialist
-AUCTION      deployed   15      sonnet-4-6      eu-industrial-auctions
-LIS          active     —       sonnet-4-6      telegram-pa
+GENIE        active     13      opus-4-8        orchestrator
+TECH         active     13      sonnet-5      development [builder, fixer, integrator, pipeliner]
+{... un rând per agent din registry — STATUS/SKILLS/MODEL/ROLE și sub-agenții se citesc din registry, nu se hardcodează}
 ```
 
 Dacă un agent are `status: degraded` sau `offline` → marchează cu `[!]` și afișează fallback.
@@ -400,12 +399,28 @@ Dacă un agent are `status: degraded` sau `offline` → marchează cu `[!]` și 
 
 ---
 
-## Dispatch Model Decision (2026-04-01)
+## Dispatch Model Decision (2026-04-01, corrected 2026-07-20)
 GENIE uses TWO dispatch paths:
-1. **File dispatch** (via nexus-task-create.sh): Creates workspace files. fswatch daemon auto-claims and routes. Use for all tasks that should be tracked in the workspace.
+1. **File dispatch** (via nexus-task-create.sh): Creates workspace files. A daemon auto-claims and routes. Use for tasks a daemon should execute.
 2. **In-process dispatch** (via Agent() call): GENIE executes the agent directly in the current session. Use when GENIE needs the result immediately (e.g., judge step, quick queries).
 
-The .claimed marker distinguishes the two paths for logging purposes. This is the canonical model; no further consolidation needed.
+**These paths are NOT mutually exclusive by default — that was the bug.** Pasul 5
+creates workspace files and Pasul 6 runs `Agent()`, so the standard flow used
+BOTH: the `nexus-task-scanner` LaunchAgent (2-min timer, reads `status:` from
+PROGRESS.md) picked the task up while GENIE was already executing it in-process.
+Result: the same DISPATCH.md executed twice concurrently.
+
+`.claimed` is a real mutual-exclusion marker, NOT merely a logging hint — the
+earlier note saying otherwise was wrong. Both the task-scanner and the fswatch
+dispatch-handler skip any task dir containing it. Pass `in-process` as the 7th
+argument to nexus-task-create.sh (Pasul 5c) whenever Pasul 6 will run `Agent()`;
+that pre-claims the task before DISPATCH.md is written, so no daemon competes.
+
+Note: the fswatch path reads `^status:` from **DISPATCH.md**, which
+nexus-task-create.sh does not emit, so fswatch dispatch is currently inert for
+script-created tasks and the scanner is the live dispatcher. Do not "fix" that
+without re-checking the claim logic — enabling a second dispatcher increases
+race surface rather than reducing it.
 
 ---
 

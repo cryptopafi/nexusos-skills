@@ -21,9 +21,14 @@ description: Use when running ECHELON X/Twitter extraction v1.3 to ingest Twitte
 
 ```
 TRIGGER → DEEP primul post → SCAN cont (light) → FILTER valuable →
-→ DEEP valuable → INSIGHT (Gemini default / Opus high-value) → STORE →
+→ DEEP valuable → ENRICH (Haiku relevance gate → Opus deep, budget-gated) → STORE →
 → DISPLAY → NOTIFY Telegram VPS → REFERENCES → MONITOR ongoing
 ```
+
+> **Notă arhitectură (2026-07)**: Enrichment-ul NU mai rulează pe Gemini. Engine-ul live e
+> `~/.nexus/echelon/nexus-echelon-enrich.py` (config: `~/.nexus/echelon/enrich-config.yaml`),
+> pornit nightly la 03:15 via `echelon-enrich-run.sh` → `echelon-enrich-run.py`. Vezi Pas 6
+> pentru detalii complete despre stage-urile Haiku și Opus.
 
 Fiecare pas e un filtru. Doar ce trece de filtru merge mai departe.
 
@@ -173,17 +178,31 @@ Cost: $0.00 (local), ~0.5s/tweet, batch de 30 tweets = ~15s
 
 ---
 
-### Pas 6: ENRICH — CALL INSIGHT Procedure (Dual-Layer)
+### Pas 6: ENRICH — Live Engine (Haiku Pre-Pass → Opus Deep Enrichment)
 
-**Procedură**: `~/.nexus/procedures/INSIGHT-PROCEDURE.md` v1.2 (standalone, cross-channel)
+**SUPERSEDED**: Vechiul design "INSIGHT Dual-Layer" (Gemini default / Opus high-value, Mode A/B/C descris în INSIGHT-PROCEDURE.md/SUPERINSIGHT.md §3) NU mai reflectă pipeline-ul live. A fost înlocuit de engine-ul de mai jos.
 
-**Routing Dual-Layer (definit în INSIGHT §3)**:
-- engagement_score > 5000 OR manual_flag="opus" → **Mode A-Deep (Opus)** — claims verification reală, entity discovery, bias detection (~$0.15-0.20/post, ~90s)
-- engagement_score > 2000 OR content_type in [article, thread] → **Mode A-Standard (Gemini Flash)** — analiză rapidă, 10 secțiuni ($0.00, ~8s)
-- Top 10 posts din light scan → **Mode B (Gemini Flash)** — batch overview ($0.00)
-- Restul valuable → **Mode C** — metrics-only store, fără AI ($0.00)
+**Engine live**: `~/.nexus/echelon/nexus-echelon-enrich.py`, config `~/.nexus/echelon/enrich-config.yaml`, rulat nightly 03:15 via `echelon-enrich-run.sh` → `echelon-enrich-run.py`.
 
-**Input contract**: Vezi INSIGHT §2 — X-EXTRACTION furnizează:
+**Stage 1 — Haiku pre-pass (relevance gate)**:
+- Model: `claude-haiku-4-5-20251001`
+- Scorează `overall_relevance` (0-5) per semnal
+- Sub `relevance_threshold: 2` → semnalul e dropped, ajunge doar în audit log (NU Cortex, NU Telegram)
+
+**Stage 2 — Opus deep enrichment (budget-gated)**:
+- Model: `claude-opus-4-8`
+- Rulează doar pe semnalele care trec Stage 1, în batch-uri de `opus_batch_size: 10`
+- Timeout `opus_timeout_sec: 30`, retries `opus_retries: 2` (backoff 1s, 2s)
+- Circuit breaker: `circuit_breaker_threshold: 3` eșecuri consecutive → oprește Opus pentru restul rulării
+- Buget zilnic `daily_budget_usd: 2.0` — **comun pentru toate canalele ECHELON**, nu per-canal. Peste buget → semnalul e stocat ca `pending_enrichment` (nu se pierde, dar nu primește enrichment complet)
+
+**Transport**: `claude --print --model <model> --effort low` subprocess peste **OAuth** — adapter drop-in pentru clientul `anthropic`, NU un apel REST cu API key.
+
+**Cost basis** (per 1M tokens, din enrich-config.yaml): Haiku in $0.80 / out $4.0; Opus in $15.0 / out $75.0. Nu există cost fix per-post — costul real depinde de lungimea conținutului și e calculat live de engine (`enrich-audit.log`, `.enrich-budget-state.json`).
+
+**Telegram gate**: `telegram_min_relevance: 3` — semnale enriched sub acest prag sunt stocate în Cortex dar NU trimise pe Telegram.
+
+**Input**: X-EXTRACTION furnizează:
 - `content` = textul tweet/article
 - `channel` = "x-twitter"
 - `engagement_score` = likes + retweets×3 + bookmarks×2
@@ -199,20 +218,20 @@ Cost: $0.00 (local), ~0.5s/tweet, batch de 30 tweets = ~15s
 ```
 Cortex: collection=intelligence
   metadata: channel=x-twitter, author, engagement, relevance_score, tags,
-            model (gemini-2.5-flash | claude-opus-4-6), insight_layer (standard | deep)
+            model (claude-haiku-4-5-20251001 | claude-opus-4-8), status (enriched | pending_enrichment)
 Local: ~/.nexus/echelon/x/output/YYYY-MM-DD/
 ```
 
 #### Display (INSIGHT §5.1.1):
-După store, afișează insight-ul structurat în terminal (Mode A-Standard + A-Deep).
-Mode C = silent, nu se afișează.
+După store, afișează insight-ul structurat în terminal pentru semnalele `enriched` (Opus).
+Semnalele `dropped` (sub relevance_threshold) sau `pending_enrichment` (buget epuizat/circuit breaker) = silent, nu se afișează.
 
 #### Notify (INSIGHT §5.1.2):
-Trimite pe Telegram **exclusiv VPS bot** (@Caludeintelbot).
+Trimite pe Telegram **exclusiv VPS bot** (@Caludeintelbot), doar semnale `enriched` cu relevance ≥ `telegram_min_relevance: 3`.
 Format: canal, autor, engagement, sentiment, key signals, action items, cortex_id.
 
 #### Reference Extraction (INSIGHT §5.2):
-Dacă Mode A a detectat materiale referite (cărți, papers, cursuri) →
+Dacă enrichment-ul Opus a detectat materiale referite (cărți, papers, cursuri) →
 search free sources (ArXiv, YouTube, GitHub) → ingest automat sau propune achiziție pe Telegram.
 
 #### Monitor (pentru conturi identificate ca valoroase):

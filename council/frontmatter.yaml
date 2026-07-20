@@ -2,11 +2,11 @@ name: council
 slash: /council
 description: 'Run a 3-model advisor council for strategic decisions, architecture choices, and plans. Use when Pafi asks for /council, council review, or multi-model decision audit. ANTI-PATTERN: Do not use for code artifact quality review; use audit-pro.'
 argument-hint: "<target> [options]"
-model: gpt-5.5
-reasoning_effort: high
+model: gpt-5.6-sol
+reasoning_effort: xhigh
 version: "1.0.7-portable-v1"
-support_provider: gpt-5.5
-advisor_models: "ollama-glm-5.2-cloud, opus-4-8, gpt-5.5"
+support_provider: gpt-5.6-sol
+advisor_models: "ollama-glm-5.2-cloud, opus-4-8, gpt-5.6-sol"
 fallback_advisor_models: "deepseek-v4-pro"
 triage_threshold: 40
 default_depth: standard

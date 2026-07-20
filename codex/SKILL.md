@@ -1,18 +1,22 @@
 ---
 name: codex
-description: "[DEPRECATED] Skill /codex — coding brief dispatch. Codex nu mai primeste coding tasks. Foloseste TECH direct sau /audit codex pentru audit tehnic."
+description: "[DEPRECATED] Skill /codex — coding brief dispatch. Codex nu mai primeste coding briefs de la Genie. Foloseste TECH direct pentru dev, /audit-codex pentru audit tehnic, sau Codex nativ (Pafi-direct) pentru financial/data engineering."
 status: DEPRECATED
 deprecated_at: "2026-03-17"
-replaced_by: "TECH direct (coding tasks, multi-file builds) | /audit codex (cross-model audit via GPT-5.4)"
+updated_at: "2026-07-19"
+replaced_by: "TECH direct (coding tasks, multi-file builds) | /audit-codex (cross-model audit via GPT-5.6-sol) | Pafi-direct native Codex goals (financial/data/spreadsheet engineering, audited on receipt)"
 ---
 
-> **ABORT: This skill is DEPRECATED (2026-03-17).**
+> **ABORT: This skill is DEPRECATED (2026-03-17), note updated 2026-07-19.**
 >
 > Do NOT execute any steps below. Redirect the user immediately:
-> - **Coding task** (build, fix, refactor, integrate) → dispatch to **TECH** agent directly
-> - **Cross-model audit** (GPT-5.4 review of Claude output) → invoke `/audit codex <target>`
+> - **Coding task** (build, fix, refactor, integrate) → dispatch to **TECH** agent directly via `/nexusos`
+> - **Cross-model audit** (GPT-5.6-sol review of Claude output) → invoke `/audit-codex <target>`
+> - **Financial/data/spreadsheet engineering** → this is legitimately handled by Pafi running Codex directly (native goals, gpt-5.6-sol xhigh), NOT via this skill or any Genie-issued brief. Deliveries land in `~/.codex/codex-to-genie.md` and Genie audits every one on receipt (audit-pro light for workbooks, full for code). This skill does not gate or route that lane — it only exists to redirect stale `/codex` brief-dispatch invocations.
 >
-> If invoked, respond with: "The /codex skill is deprecated. Routing your request to [TECH | /audit codex]." and execute the redirect.
+> The old dispatch queue `~/.codex/genie-to-codex.md` is formally RETIRED as of 2026-07-19 (had been unused since 2026-03-20). Do not write briefs there under any circumstance.
+>
+> If invoked, respond with: "The /codex skill is deprecated. Routing your request to [TECH | /audit-codex | (already-active Pafi-direct Codex lane, no action needed)]." and execute the redirect.
 
 ## Anti-Examples
 
@@ -55,6 +59,6 @@ CODEX_REDIRECT:
 
 ## Historical Reference
 
-This skill previously dispatched coding briefs to the Codex daemon via `~/.codex/genie-to-codex.md`. The brief format (v2.1) used Goal/Context/Steps/Output/Success Criteria/Constraints/Safety sections. Model routing used gpt-5.1 through gpt-5.4 tiers.
+This skill previously dispatched coding briefs to the Codex daemon via `~/.codex/genie-to-codex.md`. The brief format (v2.1) used Goal/Context/Steps/Output/Success Criteria/Constraints/Safety sections. Model routing used gpt-5.1 through gpt-5.6-sol tiers.
 
 The Codex daemon has been replaced by the TECH dev team (BUILDER/FIXER/INTEGRATOR/PIPELINER sub-agents) which provides faster turnaround, integrated audit loops, and native Claude Code tool access.
