@@ -404,12 +404,30 @@ If `~/.nexus` has no remote, log `[Card git: local-only, no remote]`. Do NOT blo
 
 ## Step 4: Compact MEMORY.md
 
-Read `memory/MEMORY.md`. Check line count.
-- If over 180 lines → move detailed session content into topic files
-- Keep MEMORY.md as a concise INDEX (pointers to topic files)
-- Update "Latest Session" section with today's summary (2-3 lines max)
-- Ensure all topic file pointers are correct
-- NEVER delete reflex sections (they're permanent)
+**FIRST — run the cap (mandatory, deterministic, non-negotiable):**
+
+```bash
+~/.nexus/scripts/memory-cap-latest-sessions.sh     # add --dry-run to preview
+```
+
+This keeps `## Latest Sessions` at **max 6 entries**, demoting older ones **verbatim** into
+`session-history.md`. Nothing is deleted. It takes the lock itself, backs up to `MEMORY.md.bak-cap-*`,
+refuses to run if the section is oldest-first (which would demote the newest entries), and prints the
+counts/bytes it acted on — a reported `demoted 0` means the file was already within cap.
+
+**Why this exists:** MEMORY.md is auto-loaded every session, so its **SIZE** is the real constraint
+(24.4KB read limit) — *line count is not a proxy for it*. Multiple sessions run concurrently and each
+appends one entry at handoff. On 2026-07-20, eight parallel-session threads landed in a single day and
+the section hit 8,382B; after compaction it grew back **+1,716B in 25 minutes**. `/dream`'s age rule
+("demote entries older than 10 days") **cannot** fix this — when many entries share one day, none are old
+enough to demote. Only a **count** cap bounds it. Do not skip this step because the line count looks fine.
+
+**THEN — the judgement pass:**
+- Check **bytes** (`wc -c`), not just lines. Target under ~17KB; hard limit 24.4KB.
+- If still oversized after the cap, move detail into topic files (rule *prose* → `rules/rules-hard-operational.md`).
+- **Move prose, never a rule's NAME or trigger** — MEMORY.md is auto-loaded, topic files are NOT, so relocating
+  a trigger silently stops that rule firing.
+- Keep MEMORY.md as a concise INDEX; ensure all topic pointers resolve; NEVER delete reflex sections.
 
 **What stays in MEMORY.md:** Identity, reflexes, active projects list, topic index, latest session pointer
 **What moves out:** Detailed session logs, conversation transcripts, long lists
