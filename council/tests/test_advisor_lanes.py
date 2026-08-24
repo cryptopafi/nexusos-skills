@@ -135,7 +135,7 @@ class TestOpusLane:
         assert callable(opus_mod.advise)
 
     def test_opus_kwargs_propagation(self, monkeypatch: pytest.MonkeyPatch):
-        """Case 5: advise() calls run_advisor with provider_key=opus-4-8 and correct max_reasoning_kwargs."""
+        """Case 5: advise() calls run_advisor with provider_key=opus-5 and correct max_reasoning_kwargs."""
         import lib.advisor_opus as opus_mod
 
         captured: dict[str, Any] = {}
@@ -163,7 +163,7 @@ class TestOpusLane:
 
         opus_mod.advise("<council_brief>test</council_brief>", task_id=_TASK_ID)
 
-        assert captured["provider_key"] == "opus-4-8"
+        assert captured["provider_key"] == "opus-5"
         assert captured["max_reasoning_kwargs"] == {"thinking": {"type": "enabled", "effort": "high"}}
 
     def test_opus_advisor_label(self, monkeypatch: pytest.MonkeyPatch):

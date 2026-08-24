@@ -781,7 +781,7 @@ class TestAC12PrivacyGrepClean:
         )
         monkeypatch.setattr(
             "lib.advisor_opus.advise",
-            lambda *a, **kw: _advisor_with_secret("B", "opus-4-8"),
+            lambda *a, **kw: _advisor_with_secret("B", "opus-5"),
         )
         monkeypatch.setattr(
             "lib.advisor_gpt.advise",

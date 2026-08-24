@@ -87,7 +87,7 @@ Semnal trece filter local (per canal) →
 
 **Transport**: `claude --print --model <model> --effort low` subprocess peste **OAuth** — adapter drop-in pentru clientul `anthropic`, NU un apel REST cu API key.
 
-**Modele**: Stage 1 = `claude-haiku-4-5-20251001` (timeout `haiku_timeout_sec: 15`, retries `haiku_retries: 1`). Stage 2 = `claude-opus-4-8` (timeout `opus_timeout_sec: 30`, retries `opus_retries: 2`, backoff 1s/2s).
+**Modele**: Stage 1 = `claude-haiku-4-5-20251001` (timeout `haiku_timeout_sec: 15`, retries `haiku_retries: 1`). Stage 2 = `claude-opus-5` (timeout `opus_timeout_sec: 30`, retries `opus_retries: 2`, backoff 1s/2s).
 
 **Buget**: `daily_budget_usd: 2.0` — **comun pentru toate canalele ECHELON**, nu per-canal, nu per-post. Cost basis (per 1M tokens): Haiku in $0.80 / out $4.0; Opus in $15.0 / out $75.0. Nu există cost fix per-post ("$0.00" sau "~$0.15-0.20/post") — costul real depinde de token count și e calculat live (`enrich-audit.log`, `.enrich-budget-state.json`).
 

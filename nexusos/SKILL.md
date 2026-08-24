@@ -365,7 +365,7 @@ NexusOS Agents — {timestamp}
 
 AGENT        STATUS     SKILLS  MODEL           ROLE
 -----------  ---------  ------  --------------  --------------------------
-GENIE        active     13      opus-4-8        orchestrator
+GENIE        active     13      opus-5        orchestrator
 TECH         active     13      sonnet-5      development [builder, fixer, integrator, pipeliner]
 {... un rând per agent din registry — STATUS/SKILLS/MODEL/ROLE și sub-agenții se citesc din registry, nu se hardcodează}
 ```

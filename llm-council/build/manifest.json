@@ -1,0 +1,57 @@
+{
+  "core_sha256": "76398d45c459fe12e54e9ee00b594e86eb066aee17eac226833ae0c0054c2e43",
+  "helper_version": "0.1.1",
+  "outputs": {
+    "claude-code": {
+      "bundled_files": [
+        {
+          "file": "build/claude-code/scripts/check-html-report.sh",
+          "sha256": "2adfe1e8d3cea9e7d016b61a077c6f09249953b8d2bed1db96410e73ae75c570"
+        },
+        {
+          "file": "build/claude-code/scripts/check-html-report.py",
+          "sha256": "ed91b62f4018ffcfa52bfec861cf00c329feaef2187ff68003adb9f038eb13ba"
+        },
+        {
+          "file": "build/claude-code/scripts/check-transcript-safety.sh",
+          "sha256": "0b49fa9fd7cfa6010f92d098bdb74dc13b27768a338de345a94e8ce29d0c918c"
+        },
+        {
+          "file": "build/claude-code/scripts/check-transcript-safety.py",
+          "sha256": "6afdfcaf246dd5220a61810e651a55f09667cb035bd6a08dccbb1528129fef76"
+        }
+      ],
+      "file": "build/claude-code/SKILL.md",
+      "model": "claude-sonnet-5",
+      "sha256": "d3e55b18b0f911f2a605ac9be7816d24ad68a844ef60262f489e7500ad15f97d",
+      "target_sha256": "16193f3ad51b042d101357a505e7295fb5a4b018a641956eedd0c01eae372b26",
+      "wrapper_sha256": "c3f00052035d233d3431cd1e331f27adeb8eea395e62d1543e2c28918cf2fd79"
+    },
+    "codex": {
+      "bundled_files": [
+        {
+          "file": "build/codex/scripts/check-html-report.sh",
+          "sha256": "2adfe1e8d3cea9e7d016b61a077c6f09249953b8d2bed1db96410e73ae75c570"
+        },
+        {
+          "file": "build/codex/scripts/check-html-report.py",
+          "sha256": "ed91b62f4018ffcfa52bfec861cf00c329feaef2187ff68003adb9f038eb13ba"
+        },
+        {
+          "file": "build/codex/scripts/check-transcript-safety.sh",
+          "sha256": "0b49fa9fd7cfa6010f92d098bdb74dc13b27768a338de345a94e8ce29d0c918c"
+        },
+        {
+          "file": "build/codex/scripts/check-transcript-safety.py",
+          "sha256": "6afdfcaf246dd5220a61810e651a55f09667cb035bd6a08dccbb1528129fef76"
+        }
+      ],
+      "file": "build/codex/SKILL.md",
+      "model": "gpt-5.3-codex",
+      "sha256": "a731f420c5e71d081a3e217d8e792c52db7c75f1d3ae2182162c4cdb54adafd1",
+      "target_sha256": "82cc38e6d98f788e964a362eb9563486d863a7f98c28d20aa172bfb8db9b5130",
+      "wrapper_sha256": "bfd07202f83924985458ff41f91711fddb8eb1a542116dae90cf966a8e00e945"
+    }
+  },
+  "schema": "forgebuild-portable-skill.v0"
+}

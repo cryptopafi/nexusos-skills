@@ -334,7 +334,7 @@ class TestIntegration:
             _make_advisor("label_2", "REVISE", strengths=["S2"], risks=["R2"], blockers=[]),
             {
                 "advisor": "advisor_opus",
-                "provider": "opus-4-8",
+                "provider": "opus-5",
                 "label": "label_3",
                 "verdict": "ABSTAIN",
                 "confidence": 0.0,

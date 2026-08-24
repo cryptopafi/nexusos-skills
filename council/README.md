@@ -1,7 +1,7 @@
 # advisor-council — /council Skill  `v1.0.7`
 
 `/council` runs a three-model max-reasoning council (Ollama Cloud GLM 5.2, Claude
-Opus 4.8, GPT-5.5) against a brief, anonymizes and voice-normalizes all three
+Opus 5, GPT-5.5) against a brief, anonymizes and voice-normalizes all three
 advisor outputs, then passes them to a runtime-native reconciler that synthesizes a
 single tier-stamped verdict while preserving documented dissent. If one primary
 advisor lane is unavailable after retry, the orchestrator tries fallback
@@ -91,7 +91,7 @@ Step 3 — Normalize (runtime-native support model)
 
 Step 4 — Parallel advisors (200s timeout at standard depth)
    Lane A (Ollama Cloud GLM 5.2, num_ctx=131072): PASS conf=0.82
-   Lane B (Opus 4.8, thinking.effort=high): REVISE conf=0.71
+   Lane B (Opus 5, thinking.effort=high): REVISE conf=0.71
    Lane C (GPT-5.5, reasoning.effort=xhigh): PASS conf=0.78
 
 Step 5 — Anonymize (5a strip + 5b runtime voice-norm + 5c shuffle)
@@ -178,7 +178,7 @@ Runtime dependencies:
 Optional overrides:
 - `COUNCIL_RUNTIME=codex|claude-code` selects the support runtime explicitly.
   `.agents` and `.codex` installs intentionally default to Codex/GPT-5.5;
-  `.claude` installs default to Claude Code/Opus 4.8.
+  `.claude` installs default to Claude Code/Opus 5.
 - `COUNCIL_SUPPORT_PROVIDER=<provider-key>` overrides support calls only.
 - `COUNCIL_WORKSPACE_DIR=<path>` overrides verdict/workspace output.
 - `COUNCIL_STATE_DIR=<path>` or `COUNCIL_DAILY_SPEND_PATH=<file>` overrides

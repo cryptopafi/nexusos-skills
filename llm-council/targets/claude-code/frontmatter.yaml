@@ -1,0 +1,5 @@
+name: llm-council
+description: "Run decisions through Ole Lehmann's LLM Council: five advisor lenses, anonymous peer review, chairman synthesis, HTML report, and transcript. Use when the user says council this, run the council, war room this, pressure-test this, stress-test this, debate this, or asks for multi-perspective pressure testing of a real decision. ANTI-PATTERN: Do not use for factual lookups, simple yes/no questions, ordinary content generation, or summarization."
+model: claude-sonnet-5
+forge_version: "2.1"
+version: "1.0.0-import-20260606"

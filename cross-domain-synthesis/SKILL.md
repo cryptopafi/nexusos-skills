@@ -2,7 +2,7 @@
 name: cross-domain-synthesis
 description: Weekly Opus synthesis across all research domains
 triggers: ["/synthesis", "weekly synthesis", "cross-domain"]
-model: claude-opus-4-8
+model: claude-opus-5
 thinking_tokens: 8000
 mcps_required: [cortex]
 schedule: "Sunday 22:00 EET"

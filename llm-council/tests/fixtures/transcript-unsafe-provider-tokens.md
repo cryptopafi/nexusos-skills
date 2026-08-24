@@ -1,0 +1,11 @@
+# Council Transcript
+
+Examples that must never survive redaction:
+
+- GitHub: TEST_SECRET_GITHUB_TOKEN
+- GitLab: TEST_SECRET_GITLAB_TOKEN
+- Slack: TEST_SECRET_SLACK_TOKEN
+- AWS: TEST_SECRET_AWS_ACCESS_KEY
+- Google OAuth: TEST_SECRET_GOOGLE_OAUTH_TOKEN
+- Telegram: TEST_SECRET_TELEGRAM_BOT_TOKEN
+- Bearer: TEST_SECRET_BEARER_TOKEN

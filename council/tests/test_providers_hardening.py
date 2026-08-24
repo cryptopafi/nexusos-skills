@@ -78,7 +78,7 @@ class TestProviderKwargsPassthrough:
         monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
 
         call_provider(
-            "opus-4-8",
+            "opus-5",
             system="sys",
             user="usr",
             thinking={"type": "enabled", "effort": "high"},
@@ -234,7 +234,7 @@ class TestFix5AnthropicDriftGuardFallback:
 
         with pytest.raises(PermanentProviderError) as exc_info:
             _call_anthropic(
-                "opus-4-8", "claude-opus-4-8",
+                "opus-5", "claude-opus-5",
                 "sys", "usr", 256, 0.2, 30.0,
                 thinking={"type": "enabled", "effort": "high"},
             )

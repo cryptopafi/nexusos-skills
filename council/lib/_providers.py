@@ -115,9 +115,9 @@ PROVIDER_REGISTRY: dict[str, dict[str, Any]] = {
         "price_in": 3.50 / 1e6,
         "price_out": 14.00 / 1e6,
     },
-    "opus-4-8": {
+    "opus-5": {
         "vendor": "anthropic",
-        "model_id": "claude-opus-4-8",
+        "model_id": "claude-opus-5",
         "price_in": 5.00 / 1e6,
         "price_out": 25.00 / 1e6,
     },

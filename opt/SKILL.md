@@ -2,7 +2,7 @@
 name: opt
 description: "Optimize any prompt or text using the PromptForge pipeline. Use when the user says opt, /opt, [$opt], opt explain, optimize this prompt, or wants a prompt/instruction/system message improved. Default behavior for opt, /opt, or [$opt] followed by a task is optimize, display the full optimized prompt, then execute it. Use opt explain or optimize only when the user only wants the improved prompt, not execution."
 argument-hint: "<prompt text to optimize>"
-model: claude-opus-4-8
+model: claude-opus-5
 forge_version: "4.0"
 version: "4.0.6-portable-v0"
 metadata:

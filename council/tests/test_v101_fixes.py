@@ -95,7 +95,7 @@ class TestFIXC1DebateAlignment:
 
         # Advisor results in call order: [gemini=label_0, opus=label_1, gpt=label_2]
         gemini_result = _make_advisor("label_0", "gemini-3.1-pro", reasoning_chain="gemini-chain")
-        opus_result   = _make_advisor("label_1", "opus-4-8",       reasoning_chain="opus-chain")
+        opus_result   = _make_advisor("label_1", "opus-5",       reasoning_chain="opus-chain")
         gpt_result    = _make_advisor("label_2", "gpt-5.5",        reasoning_chain="gpt-chain")
 
         # Anonymize shuffles: A → label_2 (gpt), B → label_0 (gemini), C → label_1 (opus)
@@ -207,7 +207,7 @@ class TestFIXC2LedgerVKMarkers:
     def _make_full_advisor_results(self) -> list[dict]:
         return [
             _make_advisor("A", "gemini-3.1-pro"),
-            _make_advisor("B", "opus-4-8"),
+            _make_advisor("B", "opus-5"),
             _make_advisor("C", "gpt-5.5"),
         ]
 
@@ -366,7 +366,7 @@ class TestFIXH2VendorDiversityEnforced:
                                                   "vendor": "anthropic"}
         fake_registry["gpt-5.5"] = {**fake_registry.get("gpt-5.5", {}),
                                     "vendor": "anthropic"}
-        # opus-4-8 is already anthropic
+        # opus-5 is already anthropic
 
         monkeypatch.setattr(_providers, "PROVIDER_REGISTRY", fake_registry)
 
@@ -392,7 +392,7 @@ class TestFIXH2VendorDiversityEnforced:
         monkeypatch.setattr("lib.advisor_gemini.advise",
                             lambda *a, **kw: _make_advisor("A", "ollama-glm-5.2-cloud"))
         monkeypatch.setattr("lib.advisor_opus.advise",
-                            lambda *a, **kw: _make_advisor("B", "opus-4-8"))
+                            lambda *a, **kw: _make_advisor("B", "opus-5"))
         monkeypatch.setattr("lib.advisor_gpt.advise",
                             lambda *a, **kw: _make_advisor("C", "gpt-5.5"))
         monkeypatch.setattr("lib.anonymize.anonymize", lambda *a, **kw: {
@@ -614,7 +614,7 @@ class TestFIXM1MinimalAnonFallbackStrictAllowlist:
 
         result = _minimal_anon_fallback([
             advisor_with_verdict_md,
-            _make_advisor("B", "opus-4-8"),
+            _make_advisor("B", "opus-5"),
             _make_advisor("C", "gpt-5.5"),
         ])
 
@@ -803,7 +803,7 @@ class TestFIXM2LedgerPartialNoCortex:
             "critical_blockers": [], "verdict_md": "## v\nPASS",
             "reasoning_chain": "chain2", "tokens": {"in": 100, "out": 50},
             "cost_usd": 0.01, "duration_s": 1.0, "status": "OK",
-            "error": None, "advisor": "B", "provider_key": "opus-4-8",
+            "error": None, "advisor": "B", "provider_key": "opus-5",
             "label": "B",
         }
 

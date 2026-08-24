@@ -2,18 +2,18 @@
 name: council
 description: "Run a 3-model advisor council for strategic decisions, architecture choices, and plans. Use when Pafi asks for /council, council review, or multi-model decision audit. ANTI-PATTERN: Do not use for code artifact quality review; use audit-pro."
 argument-hint: "<target> [options]"
-model: claude-opus-4-8
+model: claude-opus-5
 reasoning_effort: xhigh
 version: "1.0.7-portable-v1"
 metadata:
-  advisor_models: "ollama-glm-5.2-cloud, opus-4-8, gpt-5.6-sol"
+  advisor_models: "ollama-glm-5.2-cloud, opus-5, gpt-5.6-sol"
   cost_cap_deep_usd: 18.00
   cost_cap_quick_usd: 2.00
   cost_cap_standard_usd: 6.00
   default_depth: standard
   fallback_advisor_models: deepseek-v4-pro
   slash: /council
-  support_provider: opus-4-8
+  support_provider: opus-5
   triage_threshold: 40
 ---
 
@@ -29,7 +29,7 @@ Runtime-neutral council behavior: evaluate a decision target with multiple indep
 
 ## Purpose
 
-`/council` runs Ollama Cloud GLM 5.2, Claude Opus 4.8, and GPT-5.6-sol as independent
+`/council` runs Ollama Cloud GLM 5.2, Claude Opus 5, and GPT-5.6-sol as independent
 advisor lanes at
 max-reasoning intensity on the same brief, then Claude Code's native Claude
 support model synthesizes a single decision while preserving dissent. Advisor
@@ -86,7 +86,7 @@ assumptions and label missing data instead of inventing it.
   then try fallback advisors in order: `ollama-glm-5.2-cloud`, then
   `deepseek-v4-pro`. Advisor A is already Ollama Cloud GLM 5.2, so the
   same-provider fallback entry is skipped for it and only DeepSeek V4 Pro is
-  attempted; Advisor B (`opus-4-8`) and Advisor C (`gpt-5.6-sol`) may fall back
+  attempted; Advisor B (`opus-5`) and Advisor C (`gpt-5.6-sol`) may fall back
   to either. A failed primary advisor is not treated as a substantive council
   opinion, but a successful substitute is counted toward quorum and marked
   with `substitute_for`, `primary_failure`, and `fallback_provider`. If quorum

@@ -190,7 +190,7 @@ Cost: $0.00 (local), ~0.5s/tweet, batch de 30 tweets = ~15s
 - Sub `relevance_threshold: 2` → semnalul e dropped, ajunge doar în audit log (NU Cortex, NU Telegram)
 
 **Stage 2 — Opus deep enrichment (budget-gated)**:
-- Model: `claude-opus-4-8`
+- Model: `claude-opus-5`
 - Rulează doar pe semnalele care trec Stage 1, în batch-uri de `opus_batch_size: 10`
 - Timeout `opus_timeout_sec: 30`, retries `opus_retries: 2` (backoff 1s, 2s)
 - Circuit breaker: `circuit_breaker_threshold: 3` eșecuri consecutive → oprește Opus pentru restul rulării
@@ -218,7 +218,7 @@ Cost: $0.00 (local), ~0.5s/tweet, batch de 30 tweets = ~15s
 ```
 Cortex: collection=intelligence
   metadata: channel=x-twitter, author, engagement, relevance_score, tags,
-            model (claude-haiku-4-5-20251001 | claude-opus-4-8), status (enriched | pending_enrichment)
+            model (claude-haiku-4-5-20251001 | claude-opus-5), status (enriched | pending_enrichment)
 Local: ~/.nexus/echelon/x/output/YYYY-MM-DD/
 ```
 

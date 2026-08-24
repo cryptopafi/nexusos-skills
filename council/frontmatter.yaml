@@ -6,7 +6,7 @@ model: gpt-5.6-sol
 reasoning_effort: xhigh
 version: "1.0.7-portable-v1"
 support_provider: gpt-5.6-sol
-advisor_models: "ollama-glm-5.2-cloud, opus-4-8, gpt-5.6-sol"
+advisor_models: "ollama-glm-5.2-cloud, opus-5, gpt-5.6-sol"
 fallback_advisor_models: "deepseek-v4-pro"
 triage_threshold: 40
 default_depth: standard

@@ -105,13 +105,22 @@ Quick reference of steps 3–12:
 When `model-availability.sh` returns **CODEX_OPUS** or **FULL_TRIANGLE**, dispatch GPT-5.6-sol audit in parallel with Opus agents:
 
 ```bash
-bash ${CLAUDE_PLUGIN_ROOT}/scripts/codex-audit-dispatch.sh \
+nohup bash ~/.nexus/audit/scripts/codex-audit-dispatch.sh \
   --files "file1,file2,..." \
   --tier "${TIER}" \
-  --timeout 300
+  > /tmp/codex-leg.out 2>&1 &
 ```
 
-The script handles: auth check, sanitize, `codex exec --model gpt-5.6-sol --sandbox read-only --output-schema`, exponential backoff, JSON validation. Returns path to findings JSON file.
+`${CLAUDE_PLUGIN_ROOT}/scripts/` does not exist — this skill is a lone SKILL.md, and the
+dispatcher lives only at `~/.nexus/audit/scripts/`. As written before 2026-07-25 this leg
+resolved to a nonexistent file and could never run.
+
+Do **NOT** pass `--timeout`: the dispatcher derives the budget from `--tier`
+(LIGHT 600s / STANDARD 1200s / DEEP 1800s), and the old hardcoded `--timeout 300` is below
+the 293–558s this model actually needs. Run it in the background — the agent's Bash tool
+caps a foreground call at 600s, below every tier budget except LIGHT.
+
+The script handles: auth check, sanitize, `codex exec --model gpt-5.6-sol --sandbox read-only --output-schema`, bounded retry, JSON validation. Returns path to findings JSON file.
 
 **Merge GPT-5.6-sol findings with Opus findings at Step 8:**
 1. Read JSON output from dispatch script

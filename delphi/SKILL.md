@@ -2,7 +2,7 @@
 name: delphi
 description: "Dispatch Delphi/NexusOS research jobs from Codex through the existing Delphi Pro plugin. Use when Pafi asks Codex to run Delphi, D1-D4 research, deep research, scout/citation-heavy research, or NexusOS research briefs."
 argument-hint: "<topic> [--depth auto|D1|D2|D3|D4] [--budget USD]"
-model: claude-opus-4-8
+model: claude-opus-5
 version: "1.2.1"
 ---
 

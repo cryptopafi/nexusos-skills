@@ -95,7 +95,7 @@ def _make_three_originals(
     verdicts: list[str] | None = None,
     confidences: list[float] | None = None,
 ) -> list[dict]:
-    providers = providers or ["gemini-3.1-pro", "opus-4-8", "gpt-5.5"]
+    providers = providers or ["gemini-3.1-pro", "opus-5", "gpt-5.5"]
     verdicts = verdicts or ["PASS", "PASS", "PASS"]
     confidences = confidences or [0.85, 0.80, 0.75]
     labels = ["A", "B", "C"]
@@ -355,7 +355,7 @@ class TestRunMechanics:
                 strengths=["PREANON_ORIG_A_S1.", "PREANON_ORIG_A_S2.", "PREANON_ORIG_A_S3."]
             ),
             _make_original_advisor(
-                "opus-4-8", "B",
+                "opus-5", "B",
                 strengths=["PREANON_ORIG_B_S1.", "PREANON_ORIG_B_S2.", "PREANON_ORIG_B_S3."]
             ),
             _make_original_advisor(
@@ -444,11 +444,11 @@ class TestRunMechanics:
         assert len(provider_call_order) == 6
         # Run 1: calls 0,1,2 should be A->B->C = gemini, opus, gpt
         assert provider_call_order[0] == "gemini-3.1-pro"
-        assert provider_call_order[1] == "opus-4-8"
+        assert provider_call_order[1] == "opus-5"
         assert provider_call_order[2] == "gpt-5.5"
         # Run 2: calls 3,4,5 should be C->B->A = gpt, opus, gemini
         assert provider_call_order[3] == "gpt-5.5"
-        assert provider_call_order[4] == "opus-4-8"
+        assert provider_call_order[4] == "opus-5"
         assert provider_call_order[5] == "gemini-3.1-pro"
 
 
@@ -635,7 +635,7 @@ class TestVKAndCost:
         # Cost should be sum across 6 calls
         # Each mock call: tokens in=400, out=200
         # gemini-3.1-pro: price_in=3.5/1e6, price_out=14.0/1e6
-        # opus-4-8: price_in=5.0/1e6, price_out=25.0/1e6
+        # opus-5: price_in=5.0/1e6, price_out=25.0/1e6
         # gpt-5.5: price_in=5.0/1e6, price_out=20.0/1e6
         # Call order: gemini(A), opus(B), gpt(C), gpt(C), opus(B), gemini(A)
         # Cost = 2 * (400*3.5/1e6 + 200*14.0/1e6)   # gemini x2
@@ -690,7 +690,7 @@ class TestRun2PartialFailure:
                 "tokens": {"in": 300, "out": 150}, "cost_usd": 0.001,
                 "duration_s": 0.1, "status": "OK", "error": None,
             }
-            for p, lbl in [("gemini-3.1-pro", "A"), ("opus-4-8", "B"), ("gpt-5.5", "C")]
+            for p, lbl in [("gemini-3.1-pro", "A"), ("opus-5", "B"), ("gpt-5.5", "C")]
         ]
 
         def mock_call_advisor(original_advisor_result, peer_package, brief_xml, task_id, debate_round):
@@ -845,7 +845,7 @@ class TestVKStatePartial:
                 "tokens": {"in": 300, "out": 150}, "cost_usd": 0.001,
                 "duration_s": 0.1, "status": "OK", "error": None,
             }
-            for p, lbl in [("gemini-3.1-pro", "A"), ("opus-4-8", "B"), ("gpt-5.5", "C")]
+            for p, lbl in [("gemini-3.1-pro", "A"), ("opus-5", "B"), ("gpt-5.5", "C")]
         ]
 
         def mock_call_advisor(original_advisor_result, peer_package, brief_xml, task_id, debate_round):
