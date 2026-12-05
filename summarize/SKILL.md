@@ -40,7 +40,7 @@ Use this skill immediately when the user asks any of:
 ```bash
 summarize "https://example.com" --model cli/codex/gpt-6-luna
 summarize "/path/to/file.pdf" --model cli/codex/gpt-6-luna
-summarize "https://youtu.be/dQw4w9WgXcQ" --youtube auto
+summarize "https://youtu.be/dQw4w9WgXcQ" --youtube auto --model cli/codex/gpt-6-luna
 ```
 
 ## YouTube: summary vs transcript
@@ -48,7 +48,7 @@ summarize "https://youtu.be/dQw4w9WgXcQ" --youtube auto
 Best-effort transcript (URLs only):
 
 ```bash
-summarize "https://youtu.be/dQw4w9WgXcQ" --youtube auto --extract-only
+summarize "https://youtu.be/dQw4w9WgXcQ" --youtube auto --extract
 ```
 
 If the user asked for a transcript but it’s huge, return a tight summary first, then ask which section/time range to expand.
@@ -68,7 +68,7 @@ For Codex, pass `--model cli/codex/gpt-6-luna` explicitly. The CLI backend uses 
 
 - `--length short|medium|long|xl|xxl|<chars>`
 - `--max-output-tokens <count>`
-- `--extract-only` (URLs only)
+- `--extract` (URLs only)
 - `--json` (machine readable)
 - `--firecrawl auto|off|always` (fallback extraction)
 - `--youtube auto` (Apify fallback if `APIFY_API_TOKEN` set)
