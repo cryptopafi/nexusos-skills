@@ -98,7 +98,7 @@ process action:kill sessionId:XXX
 
 ## Codex CLI
 
-**Model:** `gpt-5.2-codex` is the default (set in ~/.codex/config.toml)
+**Model:** Use `gpt-6.2-sol` for standard coding and `gpt-6.2-astra` at high effort for the hardest work when the current runtime supports them. For CLI calls, check `codex debug models`; if 6.2 is absent, use `gpt-6.1-sol` or `gpt-6-astra` respectively when listed, and report the model used.
 
 ### Flags
 
@@ -185,7 +185,7 @@ bash pty:true workdir:~/project command:"pi 'Your task'"
 bash pty:true command:"pi -p 'Summarize src/'"
 
 # Different provider/model
-bash pty:true command:"pi --provider openai --model gpt-4o-mini -p 'Your task'"
+bash pty:true command:"pi --provider openai --model gpt-6.2-sol -p 'Your task'"
 ```
 
 **Note:** Pi now has Anthropic prompt caching enabled (PR #584, merged Jan 2026)!

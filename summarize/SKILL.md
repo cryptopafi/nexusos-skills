@@ -38,8 +38,8 @@ Use this skill immediately when the user asks any of:
 ## Quick start
 
 ```bash
-summarize "https://example.com" --model google/gemini-3-flash-preview
-summarize "/path/to/file.pdf" --model google/gemini-3-flash-preview
+summarize "https://example.com" --model cli/codex/gpt-6-luna
+summarize "/path/to/file.pdf" --model cli/codex/gpt-6-luna
 summarize "https://youtu.be/dQw4w9WgXcQ" --youtube auto
 ```
 
@@ -62,8 +62,7 @@ Set the API key for your chosen provider:
 - xAI: `XAI_API_KEY`
 - Google: `GEMINI_API_KEY` (aliases: `GOOGLE_GENERATIVE_AI_API_KEY`, `GOOGLE_API_KEY`)
 
-Default model is `cli/codex/gpt-5.6-sol` if none is set.
-<!-- The `cli/codex/` prefix is REQUIRED: gpt-5.6-sol is a Codex-CLI tier id, NOT a REST model id — a bare `gpt-5.6-sol` is rejected by summarize's model registry ("Unknown model"). Requires the local `codex` binary. Revert target: google/gemini-3-flash-preview -->
+For Codex, pass `--model cli/codex/gpt-6-luna` explicitly. The CLI backend uses the configured Codex authentication. Check that the installed Summarize CLI supports the `cli/codex/` provider before use. If it does not, use extraction-only or a native reader and summarize the extracted text in Codex.
 
 ## Useful flags
 
@@ -79,7 +78,7 @@ Default model is `cli/codex/gpt-5.6-sol` if none is set.
 Optional config file: `~/.summarize/config.json`
 
 ```json
-{ "model": "openai/gpt-5.2" }
+{ "model": "cli/codex/gpt-6-luna" }
 ```
 
 Optional services:
